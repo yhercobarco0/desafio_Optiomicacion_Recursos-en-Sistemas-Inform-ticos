@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío Numérico: Optimización de Sistemas Informáticos</title>
+    <style>
+        /* ======================== ESTILOS GLOBALES ======================== */
+        :root {
+            --bg-main: #09090b;
+            --bg-panel: #18181b;
+            --bg-card: #27272a;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --accent-cyan: #10b981; /* Verde esmeralda (Tech) */
+            --accent-blue: #8b5cf6; /* Púrpura (Data) */
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --border: #3f3f46;
+            --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            line-height: 1.5;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 { color: var(--accent-cyan); font-weight: 600; }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 { font-size: 2rem; letter-spacing: 0.5px; }
+        .header p { color: var(--text-muted); font-size: 1.1rem; }
+        .badge {
+            display: inline-block;
+            background: rgba(34, 211, 238, 0.1);
+            color: var(--accent-cyan);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            border: 1px solid rgba(34, 211, 238, 0.3);
+        }
+
+        /* ======================== LAYOUT ======================== */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 300px 1fr 1fr;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard { grid-template-columns: 1fr 1fr; }
+            .sidebar { grid-column: 1 / -1; }
+        }
+        @media (max-width: 768px) {
+            .dashboard { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ======================== CONTROLES Y FORMULARIOS ======================== */
+        .control-group { margin-bottom: 15px; }
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        input, select {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: var(--font-main);
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        .btn {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            text-align: center;
+        }
+        .btn:hover { background: var(--border); }
+        .btn-primary {
+            background: rgba(34, 211, 238, 0.1);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+        .btn-primary:hover {
+            background: var(--accent-cyan);
+            color: #000;
+        }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;}
+        .btn-group .btn { flex: 1; }
+
+        /* ======================== MATRIZ INPUTS ======================== */
+        .matrix-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        .matrix-grid {
+            display: grid;
+            gap: 5px;
+            padding-left: 10px;
+            border-left: 2px solid var(--border);
+            border-right: 2px solid var(--border);
+            padding-right: 10px;
+            border-radius: 4px;
+        }
+        .matrix-grid input {
+            width: 60px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+        }
+        .vector-b {
+            display: grid;
+            gap: 5px;
+            border-left: 2px solid var(--accent-cyan);
+            border-right: 2px solid var(--accent-cyan);
+            padding-left: 10px;
+            padding-right: 10px;
+            border-radius: 4px;
+        }
+
+        /* ======================== TABLAS Y RESULTADOS ======================== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th { color: var(--text-muted); font-weight: 500; }
+        .success { color: var(--success); }
+        .error { color: var(--error); }
+        .warning { color: var(--warning); }
+
+        .metric-box {
+            background: var(--bg-card);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--accent-blue);
+        }
+        .metric-value { font-family: var(--font-mono); font-size: 1.1rem; margin-top: 5px;}
+
+        /* ======================== CANVAS ======================== */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            background: #0d131f;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-top: 15px;
+        }
+        canvas { display: block; width: 100%; height: 100%; cursor: grab;}
+        canvas:active { cursor: grabbing; }
+
+        .view-toggles {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+            background: rgba(17, 24, 39, 0.8);
+            padding: 5px;
+            border-radius: 6px;
+        }
+        .view-toggles button {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+        }
+        .view-toggles button.active {
+            background: var(--accent-cyan);
+            color: #000;
+        }
+
+        .legend {
+            margin-top: 10px;
+            display: flex;
+            gap: 15px;
+            font-size: 0.8rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .legend-color { width: 12px; height: 12px; border-radius: 3px; }
+
+        .analysis-text {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-top: 15px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1>Optimización de Recursos en Sistemas Informáticos</h1>
+        <p>Asignación de CPU, RAM y Red mediante sistemas lineales $(Ax = b)$</p>
+        <span class="badge">Sistemas Distribuidos</span>
+        <span class="badge">Métodos Iterativos y Directos</span>
+    </header>
+
+    <main class="dashboard">
+        <!-- PANEL LATERAL: CONTROLES -->
+        <aside class="panel sidebar">
+            <h2 class="panel-title">⚙️ Configuración del Servidor</h2>
+            
+            <div class="control-group">
+                <label>Procesos en el Sistema (n)</label>
+                <select id="size-n" onchange="initSystem()">
+                    <option value="3" selected>3 (CPU, RAM, Red)</option>
+                    <option value="4">4 (+ I/O Disco)</option>
+                    <option value="5">5 (+ Uso GPU)</option>
+                    <option value="6">6 (+ Caché L3)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>Escenarios de Carga</label>
+                <div class="btn-group" style="flex-direction: column;">
+                    <button class="btn" onclick="loadScenario('ideal')">✅ Caso Ideal (Balanceado)</button>
+                    <button class="btn warning" onclick="loadScenario('stress')" style="border-color:var(--warning); color:var(--warning)">🔥 Bajo Estrés (Alta Carga)</button>
+                    <button class="btn error" onclick="loadScenario('illcond')" style="border-color:var(--error); color:var(--error)">⚠️ Mal Condicionado (Cuellos de botella)</button>
+                </div>
+            </div>
+
+            <hr style="border:0; border-top: 1px solid var(--border); margin: 20px 0;">
+
+            <div class="control-group">
+                <label>Tolerancia (Error máx)</label>
+                <input type="number" id="param-tol" value="0.000001" step="0.000001">
+            </div>
+            <div class="control-group">
+                <label>Iteraciones Máximas</label>
+                <input type="number" id="param-iter" value="1000">
+            </div>
+            <div class="control-group">
+                <label>Factor de Relajación (ω para SOR)</label>
+                <input type="number" id="param-omega" value="1.15" step="0.05" min="0.1" max="1.9">
+            </div>
+
+            <button class="btn btn-primary" style="margin-top: 10px; width: 100%" onclick="solveSystem()">▶ Ejecutar Asignación</button>
+        </aside>
+
+        <!-- PANEL CENTRAL: MATRIZ Y TABLA -->
+        <div style="display: flex; flex-direction: column; gap: 20px; grid-column: span 1;">
+            
+            <section class="panel">
+                <h2 class="panel-title">🔢 Matriz de Consumo de Recursos</h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">
+                    Matriz <strong>A</strong> (Perfil de procesos) · Vector <strong>x</strong> (Asignación) = Vector <strong>b</strong> (Capacidad Total)
+                </p>
+                <div class="matrix-container" id="matrix-ui">
+                    <!-- Generado por JS -->
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-title">📊 Rendimiento de Algoritmos</h2>
+                <div style="overflow-x: auto;">
+                    <table id="results-table">
+                        <thead>
+                            <tr>
+                                <th>Método</th>
+                                <th>Iteraciones</th>
+                                <th>Estado</th>
+                                <th>Residual ||Ax-b||₂</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Generado por JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- PANEL DERECHO: VISUALIZACIÓN Y DIAGNÓSTICO -->
+        <div style="display: flex; flex-direction: column; gap: 20px; grid-column: span 1;">
+            
+            <section class="panel">
+                <h2 class="panel-title">👁️ Monitor de Recursos</h2>
+                <div class="canvas-container">
+                    <canvas id="main-canvas"></canvas>
+                    <div class="view-toggles" id="view-toggles">
+                        <button class="active" onclick="switchView('3d')" id="btn-view-3d">Planos 3D</button>
+                        <button onclick="switchView('2d')" id="btn-view-2d">Convergencia</button>
+                    </div>
+                </div>
+                <div class="legend" id="plot-legend">
+                    <!-- Generado por JS -->
+                </div>
+                <div style="text-align: center; margin-top: 5px; font-size: 0.8rem; color: var(--text-muted);" id="canvas-hint">
+                    Arrastra para rotar la vista 3D.
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2 class="panel-title">🔬 Diagnóstico del Servidor</h2>
+                <div id="diagnostic-badges" style="display:flex; gap:10px; margin-bottom: 10px; flex-wrap:wrap;"></div>
+                
+                <div class="metric-box">
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">Número de Condición Aproximado κ(A)</div>
+                    <div class="metric-value" id="cond-number">-</div>
+                </div>
+
+                <div class="metric-box">
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">Solución Exacta (LU)</div>
+                    <div class="metric-value" id="exact-solution">-</div>
+                </div>
+
+                <div class="analysis-text" id="analysis-text">
+                    Ejecute la asignación para ver el análisis de infraestructura y matemático.
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <script>
+        /** * ==========================================
+         * ESTADO GLOBAL Y CONFIGURACIÓN
+         * ==========================================
+         */
+        let state = {
+            n: 3,
+            A: [],
+            b: [],
+            results: {},
+            viewMode: '3d', // '3d' o '2d'
+            rotX: 0.5,
+            rotY: 0.5,
+            isDragging: false,
+            lastMouseX: 0,
+            lastMouseY: 0
+        };
+
+        const colors = {
+            jacobi: '#f472b6',    // Pink
+            gs: '#10b981',        // Green
+            sor: '#f59e0b',       // Yellow
+            pcg: '#8b5cf6',       // Purple
+            lu: '#9ca3af',        // Gray
+            planes: ['rgba(16, 185, 129, 0.4)', 'rgba(139, 92, 246, 0.4)', 'rgba(244, 114, 182, 0.4)']
+        };
+
+        /** * ==========================================
+         * MATEMÁTICAS / ÁLGEBRA LINEAL BÁSICA
+         * ==========================================
+         */
+        const MathL = {
+            norm2: (v) => Math.sqrt(v.reduce((sum, val) => sum + val * val, 0)),
+            dot: (v1, v2) => v1.reduce((sum, val, i) => sum + val * v2[i], 0),
+            matVecMul: (A, x) => A.map(row => MathL.dot(row, x)),
+            vecSub: (v1, v2) => v1.map((val, i) => val - v2[i]),
+            vecAdd: (v1, v2) => v1.map((val, i) => val + v2[i]),
+            vecScale: (v, s) => v.map(val => val * s),
+            transpose: (A) => A[0].map((_, colIndex) => A.map(row => row[colIndex])),
+            matMul: (A, B) => {
+                let bt = MathL.transpose(B);
+                return A.map(row => bt.map(col => MathL.dot(row, col)));
+            },
+            copyMat: (A) => A.map(row => [...row])
+        };
+
+        /**
+         * ==========================================
+         * ALGORITMOS NUMÉRICOS
+         * ==========================================
+         */
+
+        // 1. Método Directo: Factorización LU con Pivoteo Parcial
+        function solveLU(A, b) {
+            let n = A.length;
+            let LU = MathL.copyMat(A);
+            let P = Array.from({length: n}, (_, i) => i);
+            
+            for (let i = 0; i < n; i++) {
+                // Pivoteo
+                let maxEl = Math.abs(LU[i][i]);
+                let maxRow = i;
+                for (let k = i + 1; k < n; k++) {
+                    if (Math.abs(LU[k][i]) > maxEl) {
+                        maxEl = Math.abs(LU[k][i]);
+                        maxRow = k;
+                    }
+                }
+                
+                if (maxEl < 1e-10) return { error: "Matriz singular o casi singular." };
+                
+                if (maxRow !== i) {
+                    let tmp = LU[i]; LU[i] = LU[maxRow]; LU[maxRow] = tmp;
+                    let tmpP = P[i]; P[i] = P[maxRow]; P[maxRow] = tmpP;
+                }
+                
+                // Eliminación
+                for (let j = i + 1; j < n; j++) {
+                    LU[j][i] /= LU[i][i];
+                    for (let k = i + 1; k < n; k++) {
+                        LU[j][k] -= LU[j][i] * LU[i][k];
+                    }
+                }
+            }
+
+            // Resolver Ly = Pb
+            let y = new Array(n).fill(0);
+            for (let i = 0; i < n; i++) {
+                y[i] = b[P[i]];
+                for (let j = 0; j < i; j++) y[i] -= LU[i][j] * y[j];
+            }
+            
+            // Resolver Ux = y
+            let x = new Array(n).fill(0);
+            for (let i = n - 1; i >= 0; i--) {
+                x[i] = y[i];
+                for (let j = i + 1; j < n; j++) x[i] -= LU[i][j] * x[j];
+                x[i] /= LU[i][i];
+            }
+            
+            let residual = MathL.norm2(MathL.vecSub(b, MathL.matVecMul(A, x)));
+            return { x, converged: true, residual, iters: 1 };
+        }
+
+        // Estimar Condicionamiento usando norma infinito
+        function estimateConditionNumber(A) {
+            let n = A.length;
+            let normA = Math.max(...A.map(row => row.reduce((sum, v) => sum + Math.abs(v), 0)));
+            
+            // Aproximar A^-1 resolviendo A * col_i = e_i
+            let invA = [];
+            for (let i=0; i<n; i++) {
+                let e = new Array(n).fill(0); e[i] = 1;
+                let res = solveLU(A, e);
+                if (res.error) return Infinity;
+                invA.push(res.x);
+            }
+            // Transponer porque obtuvimos columnas
+            invA = MathL.transpose(invA);
+            let normInvA = Math.max(...invA.map(row => row.reduce((sum, v) => sum + Math.abs(v), 0)));
+            return normA * normInvA;
+        }
+
+        // 2. Método de Jacobi
+        function solveJacobi(A, b, tol, maxIter) {
+            let n = A.length;
+            let x = new Array(n).fill(0);
+            let history = [];
+            
+            for (let iter = 0; iter < maxIter; iter++) {
+                let xNew = new Array(n).fill(0);
+                for (let i = 0; i < n; i++) {
+                    let sum = 0;
+                    for (let j = 0; j < n; j++) {
+                        if (i !== j) sum += A[i][j] * x[j];
+                    }
+                    if(A[i][i] === 0) return { error: "Cero en diagonal" };
+                    xNew[i] = (b[i] - sum) / A[i][i];
+                }
+                
+                let res = MathL.norm2(MathL.vecSub(b, MathL.matVecMul(A, xNew)));
+                history.push(res);
+                if (res < tol) return { x: xNew, converged: true, iters: iter + 1, residual: res, history };
+                x = [...xNew];
+                if(res > 1e10) break; // Divergencia
+            }
+            return { x, converged: false, iters: maxIter, residual: history[history.length-1], history };
+        }
+
+        // 3. Método de Gauss-Seidel
+        function solveGaussSeidel(A, b, tol, maxIter) {
+            let n = A.length;
+            let x = new Array(n).fill(0);
+            let history = [];
+            
+            for (let iter = 0; iter < maxIter; iter++) {
+                for (let i = 0; i < n; i++) {
+                    let sum = 0;
+                    for (let j = 0; j < n; j++) {
+                        if (i !== j) sum += A[i][j] * x[j];
+                    }
+                    x[i] = (b[i] - sum) / A[i][i];
+                }
+                
+                let res = MathL.norm2(MathL.vecSub(b, MathL.matVecMul(A, x)));
+                history.push(res);
+                if (res < tol) return { x, converged: true, iters: iter + 1, residual: res, history };
+                if(res > 1e10) break; // Divergencia
+            }
+            return { x, converged: false, iters: maxIter, residual: history[history.length-1], history };
+        }
+
+        // 4. Método SOR (Successive Over-Relaxation)
+        function solveSOR(A, b, omega, tol, maxIter) {
+            let n = A.length;
+            let x = new Array(n).fill(0);
+            let history = [];
+            
+            for (let iter = 0; iter < maxIter; iter++) {
+                for (let i = 0; i < n; i++) {
+                    let sum = 0;
+                    for (let j = 0; j < n; j++) {
+                        if (i !== j) sum += A[i][j] * x[j];
+                    }
+                    let gs_val = (b[i] - sum) / A[i][i];
+                    x[i] = (1 - omega) * x[i] + omega * gs_val;
+                }
+                
+                let res = MathL.norm2(MathL.vecSub(b, MathL.matVecMul(A, x)));
+                history.push(res);
+                if (res < tol) return { x, converged: true, iters: iter + 1, residual: res, history };
+                if(res > 1e10) break; // Divergencia
+            }
+            return { x, converged: false, iters: maxIter, residual: history[history.length-1], history };
+        }
+
+        // 5. Gradiente Conjugado Precondicionado (PCG) - Precondicionador de Jacobi
+        function solvePCG(A, b, tol, maxIter) {
+            // Verificar si es simétrica. Si no lo es, PCG teóricamente falla.
+            // Para propósitos académicos, aplicamos a las ecuaciones normales A^T A x = A^T b
+            // para garantizar convergencia si A no es simétrica definida positiva.
+            let n = A.length;
+            let isSymmetric = true;
+            for(let i=0; i<n; i++) for(let j=0; j<i; j++) if(Math.abs(A[i][j]-A[j][i]) > 1e-6) isSymmetric = false;
+            
+            let workA = A;
+            let workB = b;
+            let At = MathL.transpose(A);
+
+            if (!isSymmetric) {
+                // Ecuaciones normales M = A^T * A, vector = A^T * b
+                workA = MathL.matMul(At, A);
+                workB = MathL.matVecMul(At, b);
+            }
+
+            // Precondicionador C = Diag(workA)^-1
+            let Minv = new Array(n).fill(0);
+            for(let i=0; i<n; i++) Minv[i] = 1.0 / (workA[i][i] || 1e-10);
+
+            let x = new Array(n).fill(0);
+            let r = MathL.vecSub(workB, MathL.matVecMul(workA, x));
+            let z = r.map((val, i) => val * Minv[i]);
+            let p = [...z];
+            
+            let history = [];
+            
+            for (let iter = 0; iter < maxIter; iter++) {
+                let resOriginal = MathL.norm2(MathL.vecSub(b, MathL.matVecMul(A, x)));
+                history.push(resOriginal);
+                if (resOriginal < tol) return { x, converged: true, iters: iter, residual: resOriginal, history };
+
+                let Ap = MathL.matVecMul(workA, p);
+                let pAp = MathL.dot(p, Ap);
+                if(Math.abs(pAp) < 1e-14) break; // Falla numérica
+                
+                let rz = MathL.dot(r, z);
+                let alpha = rz / pAp;
+                
+                x = MathL.vecAdd(x, MathL.vecScale(p, alpha));
+                let r_new = MathL.vecSub(r, MathL.vecScale(Ap, alpha));
+                
+                let z_new = r_new.map((val, i) => val * Minv[i]);
+                let beta = MathL.dot(r_new, z_new) / rz;
+                
+                p = MathL.vecAdd(z_new, MathL.vecScale(p, beta));
+                r = r_new;
+                z = z_new;
+            }
+            
+            return { x, converged: false, iters: maxIter, residual: history[history.length-1] || 0, history };
+        }
+
+        /**
+         * ==========================================
+         * UI Y EVENTOS
+         * ==========================================
+         */
+
+        const scenarios = {
+            ideal: {
+                n: 3,
+                A: [[ 6.0,  1.0,  0.5],
+                    [ 1.0,  5.0,  1.5],
+                    [ 0.5,  1.0,  4.0]],
+                b: [15.0, 20.0, 12.0],
+                desc: "Sistema equilibrado. Procesos consumen recursos de forma diferenciada. Matriz diagonalmente dominante."
+            },
+            stress: {
+                n: 3,
+                A: [[ 600,  100,   50],
+                    [ 100,  500,  150],
+                    [  50,  100,  400]],
+                b: [1500, 2000, 1200],
+                desc: "Alta carga del sistema (muchos usuarios simultáneos). Coeficientes grandes pero consistentes."
+            },
+            illcond: {
+                n: 3,
+                A: [[ 4.0,  2.0,  1.0],
+                    [ 4.01, 2.01, 1.05],
+                    [ 1.0,  5.0,  2.0]],
+                b: [14.0, 14.1, 20.0],
+                desc: "Procesos con consumo casi idéntico. Genera ambigüedad en la asignación de recursos (planos casi paralelos)."
+            }
+        };
+
+        function initSystem() {
+            state.n = parseInt(document.getElementById('size-n').value);
+            // Default identity-like setup
+            state.A = Array.from({length: state.n}, (_, i) => 
+                Array.from({length: state.n}, (_, j) => i === j ? 4 : 1)
+            );
+            state.b = Array.from({length: state.n}, () => 10);
+            renderInputs();
+            if(state.n > 3) switchView('2d'); // 3D no tiene sentido para n>3
+            document.getElementById('btn-view-3d').style.display = state.n === 3 ? 'inline-block' : 'none';
+        }
+
+        function loadScenario(type) {
+            let sc = scenarios[type];
+            document.getElementById('size-n').value = sc.n;
+            state.n = sc.n;
+            state.A = MathL.copyMat(sc.A);
+            state.b = [...sc.b];
+            renderInputs();
+            solveSystem();
+        }
+
+        function renderInputs() {
+            let html = '<div class="matrix-grid" style="grid-template-columns: repeat(' + state.n + ', 1fr)">';
+            for(let i=0; i<state.n; i++) {
+                for(let j=0; j<state.n; j++) {
+                    html += `<input type="number" step="any" id="a_${i}_${j}" value="${state.A[i][j]}" onchange="readInputs()">`;
+                }
+            }
+            html += '</div> <div style="font-size:1.5rem">x</div> <div class="vector-b">';
+            for(let i=0; i<state.n; i++) {
+                html += `<input type="number" step="any" id="b_${i}" value="${state.b[i]}" onchange="readInputs()">`;
+            }
+            html += '</div>';
+            document.getElementById('matrix-ui').innerHTML = html;
+        }
+
+        function readInputs() {
+            for(let i=0; i<state.n; i++) {
+                for(let j=0; j<state.n; j++) {
+                    state.A[i][j] = parseFloat(document.getElementById(`a_${i}_${j}`).value) || 0;
+                }
+                state.b[i] = parseFloat(document.getElementById(`b_${i}`).value) || 0;
+            }
+        }
+
+        function solveSystem() {
+            readInputs();
+            let tol = parseFloat(document.getElementById('param-tol').value);
+            let maxIter = parseInt(document.getElementById('param-iter').value);
+            let omega = parseFloat(document.getElementById('param-omega').value);
+
+            // Diagnósticos
+            let cond = estimateConditionNumber(state.A);
+            document.getElementById('cond-number').innerText = cond === Infinity ? "Incalculable (Singular)" : cond.toExponential(4);
+            
+            // Evaluaciones
+            state.results = {
+                lu: solveLU(state.A, state.b),
+                jacobi: solveJacobi(state.A, state.b, tol, maxIter),
+                gs: solveGaussSeidel(state.A, state.b, tol, maxIter),
+                sor: solveSOR(state.A, state.b, omega, tol, maxIter),
+                pcg: solvePCG(state.A, state.b, tol, maxIter)
+            };
+
+            updateUI(cond);
+            drawCanvas();
+        }
+
+        function updateUI(cond) {
+            // Actualizar Solución LU
+            if(state.results.lu.error) {
+                document.getElementById('exact-solution').innerText = "Sistema Singular (No hay solución única)";
+                document.getElementById('exact-solution').style.color = "var(--error)";
+            } else {
+                let xStr = state.results.lu.x.map(v => v.toFixed(4)).join(", ");
+                document.getElementById('exact-solution').innerText = `[ ${xStr} ]`;
+                document.getElementById('exact-solution').style.color = "var(--text-main)";
+            }
+
+            // Actualizar Tabla
+            let tbody = "";
+            const methods = [
+                { id: 'jacobi', name: 'Jacobi' },
+                { id: 'gs', name: 'Gauss-Seidel' },
+                { id: 'sor', name: `SOR (ω=${document.getElementById('param-omega').value})` },
+                { id: 'pcg', name: 'Gradiente Conjugado Prec.' }
+            ];
+
+            methods.forEach(m => {
+                let res = state.results[m.id];
+                let statusCls = res.error || !res.converged ? "error" : "success";
+                let statusTxt = res.error ? res.error : (res.converged ? "Sí" : "Diverge / Máx iter");
+                let resid = res.residual ? res.residual.toExponential(4) : "N/A";
+                
+                tbody += `<tr>
+                    <td><span style="display:inline-block; width:10px; height:10px; background:${colors[m.id]}; margin-right:5px;"></span> ${m.name}</td>
+                    <td>${res.iters || '-'}</td>
+                    <td class="${statusCls}">${statusTxt}</td>
+                    <td>${resid}</td>
+                </tr>`;
+            });
+            document.getElementById('results-table').querySelector('tbody').innerHTML = tbody;
+
+            // Badges
+            let badgesHTML = "";
+            if(cond > 1e4) badgesHTML += `<span class="badge" style="color:var(--error); border-color:var(--error);">⚠️ Mal Condicionado</span>`;
+            else badgesHTML += `<span class="badge" style="color:var(--success); border-color:var(--success);">✅ Bien Condicionado</span>`;
+            
+            let isDiagDom = true;
+            for(let i=0; i<state.n; i++) {
+                let sum = state.A[i].reduce((s, v, j) => s + (i!==j ? Math.abs(v) : 0), 0);
+                if(Math.abs(state.A[i][i]) < sum) isDiagDom = false;
+            }
+            if(isDiagDom) badgesHTML += `<span class="badge">Matriz Diagonal Dominante</span>`;
+            
+            document.getElementById('diagnostic-badges').innerHTML = badgesHTML;
+
+            // Análisis Teórico Automático
+            let analysis = "<strong>Interpretación del Rendimiento en Servidores:</strong>\n";
+            if(cond > 1e4) {
+                analysis += "- El sistema presenta un <em>alto número de condición</em>. En infraestructura, significa que los procesos tienen perfiles de consumo casi idénticos, causando inestabilidad y cuellos de botella en la asignación.\n";
+                analysis += "- Métodos iterativos clásicos (Jacobi) son lentos o fallan porque los hiperplanos de solución son casi paralelos, dificultando la convergencia.\n";
+            } else {
+                analysis += "- El sistema es <em>estable y bien condicionado</em>. El orquestador puede asignar eficientemente la CPU, RAM y Red.\n";
+            }
+            if(state.results.pcg.converged && state.results.pcg.iters < state.results.jacobi.iters) {
+                analysis += "- El <strong>Gradiente Conjugado Precondicionado</strong> fue muy eficiente al optimizar la dirección de búsqueda en un espacio ajustado.\n";
+            }
+            if(state.results.sor.iters < state.results.gs.iters) {
+                analysis += "- <strong>SOR</strong> optimizó el tiempo de respuesta respecto a Gauss-Seidel gracias al factor de relajación ω.\n";
+            }
+            document.getElementById('analysis-text').innerHTML = analysis;
+
+            // Leyenda Gráfico
+            let legend = '';
+            methods.forEach(m => {
+                legend += `<div class="legend-item"><div class="legend-color" style="background:${colors[m.id]}"></div> ${m.name}</div>`;
+            });
+            document.getElementById('plot-legend').innerHTML = legend;
+        }
+
+        /**
+         * ==========================================
+         * RENDERIZADO CANVAS (2D / 3D)
+         * ==========================================
+         */
+        const canvas = document.getElementById('main-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = canvas.clientWidth;
+            canvas.height = canvas.clientHeight;
+            drawCanvas();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function switchView(mode) {
+            if(mode === '3d' && state.n !== 3) return;
+            state.viewMode = mode;
+            document.getElementById('btn-view-3d').className = mode === '3d' ? 'active' : '';
+            document.getElementById('btn-view-2d').className = mode === '2d' ? 'active' : '';
+            document.getElementById('canvas-hint').innerText = mode === '3d' ? "Arrastra para rotar la vista 3D." : "Eje X: Iteraciones, Eje Y: Log(Error)";
+            drawCanvas();
+        }
+
+        // --- Controles de Mouse para 3D ---
+        canvas.addEventListener('mousedown', e => { state.isDragging = true; state.lastMouseX = e.clientX; state.lastMouseY = e.clientY; });
+        canvas.addEventListener('mouseup', () => state.isDragging = false);
+        canvas.addEventListener('mouseleave', () => state.isDragging = false);
+        canvas.addEventListener('mousemove', e => {
+            if (!state.isDragging || state.viewMode !== '3d') return;
+            let dx = e.clientX - state.lastMouseX;
+            let dy = e.clientY - state.lastMouseY;
+            state.rotY += dx * 0.01;
+            state.rotX += dy * 0.01;
+            state.lastMouseX = e.clientX;
+            state.lastMouseY = e.clientY;
+            drawCanvas();
+        });
+
+        // --- Motor de Renderizado ---
+        function drawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (state.viewMode === '3d') draw3DPlanes();
+            else drawConvergencePlot();
+        }
+
+        function drawConvergencePlot() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const padX = 50; const padY = 30;
+            
+            // Dibujar ejes
+            ctx.strokeStyle = '#374151'; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padX, padY); ctx.lineTo(padX, h - padY); ctx.lineTo(w - padX, h - padY);
+            ctx.stroke();
+
+            // Recopilar historias
+            let methods = ['jacobi', 'gs', 'sor', 'pcg'];
+            let maxIters = 0;
+            
+            methods.forEach(m => {
+                if(state.results[m] && state.results[m].history) {
+                    maxIters = Math.max(maxIters, state.results[m].history.length);
+                }
+            });
+
+            if (maxIters === 0) return;
+
+            // Escalas
+            let maxLogErr = 5; // 10^5 max
+            let minLogErr = Math.log10(parseFloat(document.getElementById('param-tol').value));
+
+            // Dibujar líneas
+            methods.forEach(m => {
+                let res = state.results[m];
+                if (!res || !res.history || res.history.length === 0) return;
+
+                ctx.strokeStyle = colors[m];
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+
+                res.history.forEach((err, i) => {
+                    let safeErr = Math.max(err, 1e-15);
+                    let logErr = Math.log10(safeErr);
+                    // Normalizar
+                    let x = padX + (i / maxIters) * (w - 2*padX);
+                    let normY = (logErr - minLogErr) / (maxLogErr - minLogErr);
+                    normY = Math.max(0, Math.min(1, normY)); // Clip
+                    let y = (h - padY) - normY * (h - 2*padY);
+
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+            });
+
+            // Etiquetas
+            ctx.fillStyle = '#9ca3af'; ctx.font = '12px Arial';
+            ctx.fillText("Iteraciones", w/2, h - 5);
+            ctx.save();
+            ctx.translate(15, h/2);
+            ctx.rotate(-Math.PI/2);
+            ctx.fillText("Log(Error)", 0, 0);
+            ctx.restore();
+        }
+
+        function draw3DPlanes() {
+            // Un motor 3D de software MUY simplificado
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const scale = Math.min(cx, cy) * 0.8;
+            
+            // Función de proyección
+            const project = (x, y, z) => {
+                // Rotar Y
+                let x1 = x * Math.cos(state.rotY) - z * Math.sin(state.rotY);
+                let z1 = x * Math.sin(state.rotY) + z * Math.cos(state.rotY);
+                // Rotar X
+                let y2 = y * Math.cos(state.rotX) - z1 * Math.sin(state.rotX);
+                let z2 = y * Math.sin(state.rotX) + z1 * Math.cos(state.rotX);
+                
+                // Perspectiva isometrizada leve
+                let fov = 500;
+                let z_dist = z2 + 10; // offset camara
+                let px = (x1 * fov) / z_dist;
+                let py = (y2 * fov) / z_dist;
+                
+                return { x: cx + px * scale, y: cy + py * scale, z: z2 };
+            };
+
+            // Dibujar Ejes
+            const axes = [
+                { p1: [0,0,0], p2: [1.5,0,0], c: '#ef4444' }, // X
+                { p1: [0,0,0], p2: [0,1.5,0], c: '#3b82f6' }, // Y
+                { p1: [0,0,0], p2: [0,0,1.5], c: '#10b981' }  // Z
+            ];
+            
+            // Normalizar la vista basada en los datos (centrar en 0)
+            let maxAbs = 1;
+            if(!state.results.lu.error) {
+                maxAbs = Math.max(...state.results.lu.x.map(Math.abs)) * 1.5;
+            }
+            if (maxAbs === 0) maxAbs = 1;
+
+            axes.forEach(axis => {
+                let p1 = project(axis.p1[0], axis.p1[1], axis.p1[2]);
+                let p2 = project(axis.p2[0], axis.p2[1], axis.p2[2]);
+                ctx.strokeStyle = axis.c; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+            });
+
+            // Dibujar Planos
+            let A = state.A; let b = state.b;
+            for(let i=0; i<3; i++) {
+                ctx.fillStyle = colors.planes[i];
+                ctx.strokeStyle = colors.planes[i].replace('0.4', '0.8');
+                ctx.lineWidth = 1;
+                
+                // Representar un grid en x, y para encontrar z
+                // a*x + b*y + c*z = d => z = (d - a*x - b*y) / c
+                ctx.beginPath();
+                let started = false;
+                
+                let range = maxAbs;
+                let step = range; // corners only
+
+                let pts = [
+                    [-range, -range], [range, -range], [range, range], [-range, range]
+                ];
+
+                let poly = [];
+                pts.forEach(pt => {
+                    let x = pt[0], y = pt[1];
+                    let z = 0;
+                    if (Math.abs(A[i][2]) > 1e-5) {
+                        z = (b[i] - A[i][0]*x - A[i][1]*y) / A[i][2];
+                    } else if (Math.abs(A[i][1]) > 1e-5) {
+                        y = (b[i] - A[i][0]*x) / A[i][1];
+                    } else if (Math.abs(A[i][0]) > 1e-5) {
+                        x = b[i] / A[i][0];
+                    }
+                    poly.push(project(x/maxAbs, y/maxAbs, z/maxAbs));
+                });
+
+                // Simple render de polígono (no perfecto si el plano es vertical a un eje no z)
+                if(poly.length === 4) {
+                    ctx.moveTo(poly[0].x, poly[0].y);
+                    for(let k=1; k<4; k++) ctx.lineTo(poly[k].x, poly[k].y);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            }
+
+            // Dibujar punto de solución
+            if(!state.results.lu.error) {
+                let x_sol = state.results.lu.x;
+                let ps = project(x_sol[0]/maxAbs, x_sol[1]/maxAbs, x_sol[2]/maxAbs);
+                ctx.fillStyle = '#fff';
+                ctx.shadowColor = '#fff';
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(ps.x, ps.y, 4, 0, Math.PI*2);
+                ctx.fill();
+                ctx.shadowBlur = 0; // reset
+            }
+        }
+
+        // Inicializar
+        window.onload = () => {
+            initSystem();
+            loadScenario('ideal'); // Arrancar con ideal por defecto
+            resizeCanvas();
+        };
+
+    </script>
+</body>
+</html>
